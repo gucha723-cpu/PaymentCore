@@ -435,6 +435,67 @@ public class TransferServiceTests
         Assert.Equal(800, entriesTo[0].Amount);
     }
 
+    [Fact]
+    public async Task TransferAsync_ParallelTransfers_OnlyOneSucceeds()
+    {
+        await InitializeDatabaseAsync();
+        var interceptor = new TransferSaveChangesInterceptor();
+        var option = new DbContextOptionsBuilder<AppDbContext>(_options).AddInterceptors(interceptor).Options;
+        await using var db1 = new AppDbContext(option);
+        await using var db2 = new AppDbContext(option);
+        
+
+        var user1 = CreateUser("Руслан", "Русланов", $"ruslan{Guid.NewGuid()}@test.local");
+        var user2 = CreateUser("Илья", "Ильин", $"ilua{Guid.NewGuid()}@test.local");
+
+        var from = CreateAccount(user1.Id, "RUB");
+        var to = CreateAccount(user2.Id, "RUB");
+
+        await using var db = new AppDbContext(_options);
+        from.Deposit(1000);
+        db.Users.Add(user1);
+        db.Users.Add(user2);
+        db.Accounts.Add(from);
+        db.Accounts.Add(to);
+        await db.SaveChangesAsync();
+
+        var service1 = new TransferService(db1);
+        var request1 = new TransferRequest(from.Id, to.Id, 800);
+
+        var service2 = new TransferService(db2);
+        var request2 = new TransferRequest(from.Id, to.Id, 800);
+
+        var operation1 = service1.TransferAsync(request1);
+        var operation2 = service2.TransferAsync(request2);
+
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => Task.WhenAll(operation1, operation2));
+        
+        Assert.True(operation1.IsCompletedSuccessfully && operation2.IsFaulted || operation1.IsFaulted && operation2.IsCompletedSuccessfully);
+           
+        await using var newDb = new AppDbContext(_options);
+
+        var actualFrom = await newDb.Accounts.FindAsync(from.Id);
+
+        Assert.NotNull(actualFrom);
+
+        var actualTo = await newDb.Accounts.FindAsync(to.Id);
+
+        Assert.NotNull(actualTo);
+
+        Assert.Equal(200,actualFrom.Balance);
+        Assert.Equal(800,actualTo.Balance);
+
+        var entriesFrom = await newDb.LedgerEntries.Where(l => l.AccountId == actualFrom.Id).ToListAsync();
+        var entriesTo = await newDb.LedgerEntries.Where(l => l.AccountId == actualTo.Id).ToListAsync();
+
+        Assert.Single(entriesFrom);
+        Assert.Single(entriesTo);
+
+        Assert.Equal(-800, entriesFrom[0].Amount);
+        Assert.Equal(800, entriesTo[0].Amount);
+
+    }
+
     private User CreateUser(string firstName, string lastName, string email)
     {
         var user = new User(firstName, lastName, email);
