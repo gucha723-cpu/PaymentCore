@@ -1,5 +1,6 @@
 using PaymentCore.Application.Abstractions;
 using PaymentCore.Domain.Entities;
+using PaymentCore.Domain.Entities.Enums;
 
 namespace PaymentCore.Application.Accounts;
 public class AccountService : IAccountService
@@ -25,7 +26,7 @@ public class AccountService : IAccountService
         return null;
     } 
     account.Deposit(request.Amount);
-    _db.LedgerEntries.Add(new LedgerEntry(account.Id, request.Amount, "Пополнение"));
+    _db.LedgerEntries.Add(new LedgerEntry(account.Id, request.Amount, LedgerEntryType.Deposit, null, "Пополнение"));
     await _db.SaveChangesAsync();
     return (account.Balance);
     } 

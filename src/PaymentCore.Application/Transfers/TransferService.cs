@@ -1,6 +1,7 @@
 using PaymentCore.Application.Abstractions;
 using PaymentCore.Domain.Entities;
 using PaymentCore.Domain.Exceptions;
+using PaymentCore.Domain.Entities.Enums;
 
 namespace PaymentCore.Application.Transfers;
 
@@ -14,6 +15,7 @@ public class TransferService : ITransferService
     }
     public async Task<TransferResponse?> TransferAsync(TransferRequest request)
     {
+
         if (request.FromAccountId == request.ToAccountId)
     {
         throw new ArgumentException("Нельзя переводить деньги на тот же счет");
@@ -35,11 +37,13 @@ public class TransferService : ITransferService
             throw new DifferentCurrenciesException();
         }
 
+    Guid transferId = Guid.NewGuid();
+
     from.Withdraw(request.Amount);
-    _db.LedgerEntries.Add(new LedgerEntry(from.Id, -request.Amount, "Перевод"));
+    _db.LedgerEntries.Add(new LedgerEntry(from.Id, -request.Amount, LedgerEntryType.Transfer, transferId, "Перевод"));
 
     to.Deposit(request.Amount);
-    _db.LedgerEntries.Add(new LedgerEntry(to.Id, request.Amount, "Перевод"));
+    _db.LedgerEntries.Add(new LedgerEntry(to.Id, request.Amount, LedgerEntryType.Transfer, transferId, "Перевод"));
 
     await _db.SaveChangesAsync();
 

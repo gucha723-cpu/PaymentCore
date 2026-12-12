@@ -52,7 +52,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Accounts");
+                    b.ToTable("Accounts", (string)null);
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.Card", b =>
@@ -92,7 +92,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("Cards");
+                    b.ToTable("Cards", (string)null);
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("Card");
 
@@ -118,6 +118,12 @@ namespace PaymentCore.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("LedgerEntryType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TransferId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -125,7 +131,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("LedgerEntries");
+                    b.ToTable("LedgerEntries", (string)null);
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.User", b =>
@@ -161,7 +167,7 @@ namespace PaymentCore.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.DebitCard", b =>

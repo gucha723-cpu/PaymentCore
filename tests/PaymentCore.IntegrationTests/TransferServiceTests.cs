@@ -24,6 +24,7 @@ public class TransferServiceTests
     private async Task InitializeDatabaseAsync()
     {
         await using var db = new AppDbContext(_options);
+        Console.WriteLine(db.Database.GetConnectionString());
 
         await db.Database.MigrateAsync();
     }
