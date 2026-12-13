@@ -28,7 +28,7 @@ public class AccountService : IAccountService
     account.Deposit(request.Amount);
     _db.LedgerEntries.Add(new LedgerEntry(account.Id, request.Amount, LedgerEntryType.Deposit, null, "Пополнение"));
     await _db.SaveChangesAsync();
-    return (account.Balance);
+    return account.Balance;
     } 
 
     public async Task<AccountResponse?> GetAsync(Guid id)
