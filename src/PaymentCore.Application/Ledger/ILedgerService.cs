@@ -2,5 +2,5 @@ namespace PaymentCore.Application.Ledger;
 
 public interface ILedgerService
 {
-    Task<List<LedgerEntryResponse>> GetHistoryAsync(Guid accountId);
+    Task<PaginatedResult> GetHistoryAsync(Guid accountId, int page = 1, int pageSize = 50);
 }
