@@ -7,6 +7,7 @@ using PaymentCore.Application.Transfers;
 using Scalar.AspNetCore;
 using PaymentCore.Application.Cards;
 using PaymentCore.Api.Middleware;
+using PaymentCore.Application.Statistics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ITransferService, TransferService>();
 builder.Services.AddScoped<ICardService, CardService>();
+builder.Services.AddScoped<IStatisticService, StatisticService>();
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
