@@ -22,7 +22,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("PaymentCore.Domain.Entities.Account", b =>
+            modelBuilder.Entity("PaymentCore.Domain.Entities.BaseAccount", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -41,18 +41,15 @@ namespace PaymentCore.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.ToTable("BaseAccounts", (string)null);
 
-                    b.ToTable("Accounts", (string)null);
+                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.Card", b =>
@@ -92,7 +89,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("Cards", (string)null);
+                    b.ToTable("Cards");
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("Card");
 
@@ -131,7 +128,31 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("LedgerEntries", (string)null);
+                    b.ToTable("LedgerEntries");
+                });
+
+            modelBuilder.Entity("PaymentCore.Domain.Entities.Merchant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Merchants");
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.User", b =>
@@ -167,7 +188,31 @@ namespace PaymentCore.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("PaymentCore.Domain.Entities.Account", b =>
+                {
+                    b.HasBaseType("PaymentCore.Domain.Entities.BaseAccount");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Accounts", (string)null);
+                });
+
+            modelBuilder.Entity("PaymentCore.Domain.Entities.MerchantAccount", b =>
+                {
+                    b.HasBaseType("PaymentCore.Domain.Entities.BaseAccount");
+
+                    b.Property<Guid>("MerchantId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("MerchantId");
+
+                    b.ToTable("MerchantAccounts", (string)null);
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.DebitCard", b =>
@@ -175,17 +220,6 @@ namespace PaymentCore.Infrastructure.Migrations
                     b.HasBaseType("PaymentCore.Domain.Entities.Card");
 
                     b.HasDiscriminator().HasValue("DebitCard");
-                });
-
-            modelBuilder.Entity("PaymentCore.Domain.Entities.Account", b =>
-                {
-                    b.HasOne("PaymentCore.Domain.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.Card", b =>
@@ -208,6 +242,40 @@ namespace PaymentCore.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("PaymentCore.Domain.Entities.Account", b =>
+                {
+                    b.HasOne("PaymentCore.Domain.Entities.BaseAccount", null)
+                        .WithOne()
+                        .HasForeignKey("PaymentCore.Domain.Entities.Account", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaymentCore.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PaymentCore.Domain.Entities.MerchantAccount", b =>
+                {
+                    b.HasOne("PaymentCore.Domain.Entities.BaseAccount", null)
+                        .WithOne()
+                        .HasForeignKey("PaymentCore.Domain.Entities.MerchantAccount", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaymentCore.Domain.Entities.Merchant", "Merchant")
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Merchant");
                 });
 #pragma warning restore 612, 618
         }
