@@ -102,11 +102,11 @@ namespace PaymentCore.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid");
-
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
+
+                    b.Property<Guid>("BaseAccountId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -126,7 +126,7 @@ namespace PaymentCore.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AccountId");
+                    b.HasIndex("BaseAccountId");
 
                     b.ToTable("LedgerEntries");
                 });
@@ -235,13 +235,13 @@ namespace PaymentCore.Infrastructure.Migrations
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.LedgerEntry", b =>
                 {
-                    b.HasOne("PaymentCore.Domain.Entities.Account", "Account")
+                    b.HasOne("PaymentCore.Domain.Entities.BaseAccount", "BaseAccount")
                         .WithMany()
-                        .HasForeignKey("AccountId")
+                        .HasForeignKey("BaseAccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Account");
+                    b.Navigation("BaseAccount");
                 });
 
             modelBuilder.Entity("PaymentCore.Domain.Entities.Account", b =>

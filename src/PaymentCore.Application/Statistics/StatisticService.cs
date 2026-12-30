@@ -26,7 +26,7 @@ public class StatisticService : IStatisticService
             throw new KeyNotFoundException("Счет не найден");
         }
 
-        var expenses = await _db.LedgerEntries.Where(e => e.AccountId == accountId &&  e.LedgerEntryType == LedgerEntryType.Payment && e.CreatedAt >= startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) && e.CreatedAt < endDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))
+        var expenses = await _db.LedgerEntries.Where(e => e.BaseAccountId == accountId &&  e.LedgerEntryType == LedgerEntryType.Payment && e.CreatedAt >= startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) && e.CreatedAt < endDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))
         .GroupBy(x => new {x.CreatedAt.Year, x.CreatedAt.Month})
         .Select(g => new MonthlyExpense(g.Key.Year, g.Key.Month, g.Sum(x => x.Amount))).ToListAsync();
         DateOnly currentDate = new DateOnly(startDate.Year, startDate.Month, 1);

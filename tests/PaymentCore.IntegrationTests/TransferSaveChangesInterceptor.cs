@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace PaymentCore.IntegrationTests;
 
+[Collection("Database")]
 public class TransferSaveChangesInterceptor : SaveChangesInterceptor
 {
     private readonly TaskCompletionSource _taskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -70,8 +70,8 @@ public class TransferServiceTests
         Assert.Equal(700, actualFrom.Balance);
         Assert.Equal(300, actualTo.Balance);
 
-        var fromEntries = await newDb.LedgerEntries.Where(fe => fe.AccountId == actualFrom.Id).ToListAsync();
-        var toEntries = await newDb.LedgerEntries.Where(te => te.AccountId == actualTo.Id).ToListAsync();
+        var fromEntries = await newDb.LedgerEntries.Where(fe => fe.BaseAccountId == actualFrom.Id).ToListAsync();
+        var toEntries = await newDb.LedgerEntries.Where(te => te.BaseAccountId == actualTo.Id).ToListAsync();
 
         var fromEntry = Assert.Single(fromEntries);
         var toEntry = Assert.Single(toEntries);
@@ -119,8 +119,8 @@ public class TransferServiceTests
         Assert.Equal(100, actualFrom.Balance);
         Assert.Equal(0, actualTo.Balance);
 
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualFrom.Id));
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualTo.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualFrom.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualTo.Id));
     }
 
     [Fact]
@@ -161,8 +161,8 @@ public class TransferServiceTests
         Assert.Equal(1000, actualFrom.Balance);
         Assert.Equal(0, actualTo.Balance);
 
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualFrom.Id));
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualTo.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualFrom.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualTo.Id));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class TransferServiceTests
 
         await using var newDb = new AppDbContext(_options);
         
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == account.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == account.Id));
 
         var actualBalance = await newDb.Accounts.FindAsync(account.Id);
 
@@ -219,7 +219,7 @@ public class TransferServiceTests
         var actualBalance = await newDb.Accounts.FindAsync(to.Id);
 
         Assert.NotNull(actualBalance);
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == to.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == to.Id));
         Assert.Equal(0, actualBalance.Balance);
     }
 
@@ -249,7 +249,7 @@ public class TransferServiceTests
         Assert.NotNull(actualBalance);
 
         Assert.Equal(100, actualBalance.Balance);
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == from.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == from.Id));
     }
 
     [Fact]
@@ -287,8 +287,8 @@ public class TransferServiceTests
 
         Assert.Equal(100, actualFrom.Balance);
         Assert.Equal(0, actualTo.Balance);
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualFrom.Id));
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualTo.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualFrom.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualTo.Id));
     }
 
     [Fact]
@@ -325,8 +325,8 @@ public class TransferServiceTests
 
         Assert.Equal(100, actualFrom.Balance);
         Assert.Equal(0, actualTo.Balance);
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualFrom.Id));
-        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.AccountId == actualTo.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualFrom.Id));
+        Assert.False(await newDb.LedgerEntries.AnyAsync(l => l.BaseAccountId == actualTo.Id));
     }
 
     [Fact]
@@ -365,8 +365,8 @@ public class TransferServiceTests
         Assert.Equal(200, actualFrom.Balance);
         Assert.Equal(600, actualTo.Balance);
         
-        var entriesFrom = await newDb.LedgerEntries.Where(l => l.AccountId == actualFrom.Id).ToListAsync();
-        var entriesTo = await newDb.LedgerEntries.Where(l => l.AccountId == actualTo.Id).ToListAsync();
+        var entriesFrom = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualFrom.Id).ToListAsync();
+        var entriesTo = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualTo.Id).ToListAsync();
 
        Assert.Single(entriesFrom);
        Assert.Single(entriesTo);
@@ -426,8 +426,8 @@ public class TransferServiceTests
         Assert.Equal(200,actualFrom.Balance);
         Assert.Equal(800,actualTo.Balance);
 
-        var entriesFrom = await newDb.LedgerEntries.Where(l => l.AccountId == actualFrom.Id).ToListAsync();
-        var entriesTo = await newDb.LedgerEntries.Where(l => l.AccountId == actualTo.Id).ToListAsync();
+        var entriesFrom = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualFrom.Id).ToListAsync();
+        var entriesTo = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualTo.Id).ToListAsync();
 
         Assert.Single(entriesFrom);
         Assert.Single(entriesTo);
@@ -486,8 +486,8 @@ public class TransferServiceTests
         Assert.Equal(200,actualFrom.Balance);
         Assert.Equal(800,actualTo.Balance);
 
-        var entriesFrom = await newDb.LedgerEntries.Where(l => l.AccountId == actualFrom.Id).ToListAsync();
-        var entriesTo = await newDb.LedgerEntries.Where(l => l.AccountId == actualTo.Id).ToListAsync();
+        var entriesFrom = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualFrom.Id).ToListAsync();
+        var entriesTo = await newDb.LedgerEntries.Where(l => l.BaseAccountId == actualTo.Id).ToListAsync();
 
         Assert.Single(entriesFrom);
         Assert.Single(entriesTo);
