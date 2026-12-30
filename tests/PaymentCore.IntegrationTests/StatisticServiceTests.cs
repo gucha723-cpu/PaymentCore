@@ -6,6 +6,7 @@ using PaymentCore.Application.Statistics;
 
 namespace PaymentCore.IntegrationTests;
 
+[Collection("Database")]
 public class StatisticServiceTests
 {
     private readonly DbContextOptions<AppDbContext> _options;

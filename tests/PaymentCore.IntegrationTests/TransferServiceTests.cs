@@ -7,6 +7,7 @@ using PaymentCore.Infrastructure.Persistence;
 
 namespace PaymentCore.IntegrationTests;
 
+[Collection("Database")]
 public class TransferServiceTests
 {
     private readonly DbContextOptions<AppDbContext> _options;
