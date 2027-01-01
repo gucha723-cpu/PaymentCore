@@ -5,6 +5,8 @@ public class LedgerEntry : BaseEntity
 {
     public Guid BaseAccountId {get; private set;}
     public BaseAccount BaseAccount{get; private set;} = null!;
+    public Guid? CardId{get; private set;}
+    public Card? Card{get; private set;}
     public decimal Amount{get; private set;}
     public LedgerEntryType LedgerEntryType{get; private set;}
     public Guid? TransferId{get; private set;}
@@ -25,4 +27,11 @@ public class LedgerEntry : BaseEntity
         TransferId = transferId;
         Description = description ?? string.Empty;
     }
+    public LedgerEntry(Guid baseAccountId,Guid cardId, decimal amount, LedgerEntryType ledgerEntryType, Guid? transferId, string? description = null) : this(baseAccountId, amount, ledgerEntryType, transferId, description)
+    {
+        if (cardId == Guid.Empty)
+        throw new ArgumentException("Карта обязателен", nameof(cardId));
+        CardId = cardId;
+    }
+    
 }
