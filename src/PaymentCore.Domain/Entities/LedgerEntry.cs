@@ -30,7 +30,7 @@ public class LedgerEntry : BaseEntity
     public LedgerEntry(Guid baseAccountId,Guid cardId, decimal amount, LedgerEntryType ledgerEntryType, Guid? transferId, string? description = null) : this(baseAccountId, amount, ledgerEntryType, transferId, description)
     {
         if (cardId == Guid.Empty)
-        throw new ArgumentException("Карта обязателен", nameof(cardId));
+        throw new ArgumentException("Карта обязательна", nameof(cardId));
         CardId = cardId;
     }
     
