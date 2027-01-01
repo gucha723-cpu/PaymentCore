@@ -29,5 +29,7 @@ public class AppDbContext : DbContext, IAppDbContext
 
         modelBuilder.Entity<User>().HasIndex(e => e.Email).IsUnique();
 
+        modelBuilder.Entity<LedgerEntry>().HasOne(e => e.Card).WithMany().HasForeignKey(e => e.CardId).OnDelete(DeleteBehavior.Restrict);
+
     }
 }
